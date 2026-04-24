@@ -1,38 +1,128 @@
-# Human-Activity-Monitoring
-The objective of project 3 is to extract time series features for human activity
-monitoring.
-Dataset
-The following link provides human activity data for 15 subjects. Click on each subject to
-access the time series data. For this project consider accelerometer data for all the 15
-subjects for walking, running, climbing up and climbing down
+# Human Activity Monitoring
 
-Task 1
-1. Apply natural visibility graph (NVG) and horizontal visibility graph (HVG) to the
-aforementioned data
-2. Compute average degree, network diameter, and average path length
-3. For the above computations select sample size of 1024 data points ( from 1000
-to 2024) for each of the 15 time series
-4. Tabulate all the results
-5. Generate scatter plots: average degree vs network diameter and color the points
-according to walking and running (do this for each accelerometer signal and
-each method (HVH and NVG))
-6. Generate scatter plots: average degree vs network diameter and color the points
-according to climbing up and climbing down (do this for each accelerometer
-signal and each method (HVH and NVG))
+Production-style refactor of the original `IE5374_Project3_Group16.ipynb`
+notebook. The notebook and raw CSV files are preserved, while the reusable
+analysis now lives in a Python package, tests, and CI.
 
+## Project Goal
 
+This project extracts nonlinear time-series features from chest-mounted
+accelerometer signals for 15 subjects across four activities:
 
-Task 2
-1. Compute permutation entropy and complexity for the aforementioned data.
-Consider the accelerometer data in all three directions
-2. Vary the following parameters
-Embedded Dimension 3, 4, 5, 6
-Embedded Delay 1, 2, 3
-Signal length 1024, 2048, 4096
-3. Generate scatter plots: permutation entropy vs complexity and color the points
-according to walking and running (for signal length =4096, embedded delay = 1,
-and embedded dimension = 3, 4, 5, 6, and all three accelerometer directions)
-4. Generate scatter plots: permutation entropy vs complexity and color the points
-according to climbing up and climbing down (for signal length =4096, embedded
-delay = 1, and embedded dimension = 3, 4, 5, 6, all three accelerometer
-directions)
+- walking
+- running
+- climbing up
+- climbing down
+
+The refactor covers both original tasks from the notebook:
+
+1. Visibility-graph features:
+   - natural visibility graph
+   - horizontal visibility graph
+   - average degree
+   - network diameter
+   - average path length
+2. Permutation-entropy features:
+   - permutation entropy
+   - statistical complexity
+
+## Dataset
+
+The data matches the UCI dataset
+[Activity Recognition from Single Chest-Mounted Accelerometer](https://archive.ics.uci.edu/dataset/287/activity+recognition+from+single+chest+mounted+accelerometer).
+UCI describes it as chest-mounted, uncalibrated accelerometer data sampled at
+52 Hz from 15 participants.
+
+This repository already includes the CSV files used for the project under
+`Data/`, so you can run the analysis without fetching anything else.
+
+## What Changed
+
+- Kept the original notebook unchanged.
+- Rebuilt the visibility-graph pipeline as reusable Python code.
+- Kept permutation entropy and complexity as explicit algorithmic
+  implementations instead of notebook-only cells.
+- Added a command-line script to regenerate the analysis outputs.
+- Added tests and GitHub Actions CI.
+
+## Project Structure
+
+```text
+.
+|-- Data/                              # original CSV files
+|-- IE5374_Project3_Group16.ipynb      # original notebook, preserved
+|-- scripts/
+|   `-- run_analysis.py                # generate Task 1/Task 2 outputs
+|-- src/human_activity_monitoring/
+|   |-- analysis.py                    # end-to-end feature tables
+|   |-- data.py                        # dataset loaders
+|   |-- entropy.py                     # permutation entropy + complexity
+|   |-- plotting.py                    # scatter plots
+|   `-- visibility.py                  # custom NVG/HVG + graph metrics
+|-- tests/                             # unit tests
+`-- .github/workflows/tests.yml        # CI
+```
+
+## Quick Start
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+Run the full analysis:
+
+```bash
+python scripts/run_analysis.py
+```
+
+This writes:
+
+- `reports/visibility_metrics.csv`
+- `reports/permutation_entropy_metrics.csv`
+- `reports/visibility_walking_running.png`
+- `reports/visibility_climbing.png`
+- `reports/entropy_walking_running.png`
+- `reports/entropy_climbing.png`
+
+Run the tests:
+
+```bash
+python -m pytest
+```
+
+## Current Outputs
+
+Running `python scripts/run_analysis.py` on the included dataset produces:
+
+- 360 visibility-graph rows
+- 6480 permutation-entropy rows
+- 4 scatter-plot PNGs
+
+Mean Task 1 visibility metrics by method and activity:
+
+| Method | Activity | Avg degree | Avg diameter | Avg path length |
+| --- | --- | ---: | ---: | ---: |
+| Horizontal Visibility Graph | walking | 3.954 | 26.978 | 11.490 |
+| Horizontal Visibility Graph | running | 3.866 | 70.644 | 25.288 |
+| Horizontal Visibility Graph | climbingup | 3.948 | 31.578 | 13.017 |
+| Horizontal Visibility Graph | climbingdown | 3.947 | 32.800 | 13.395 |
+| Natural Visibility Graph | walking | 11.344 | 10.556 | 4.704 |
+| Natural Visibility Graph | running | 8.870 | 60.622 | 21.491 |
+| Natural Visibility Graph | climbingup | 12.174 | 10.822 | 4.656 |
+| Natural Visibility Graph | climbingdown | 11.112 | 13.733 | 5.802 |
+
+For Task 2, the generated tables show the same broad trend across activities:
+as embedding dimension increases from 3 to 6, normalized permutation entropy
+decreases while statistical complexity increases.
+
+## Notes
+
+- The raw dataset stays in the repository because your original project already
+  depends on those CSV files directly.
+- Generated reports are ignored by git.
+- The visibility-graph implementation is written directly in Python rather than
+  staying locked inside notebook-only helper libraries.
