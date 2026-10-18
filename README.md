@@ -102,6 +102,10 @@ Running `python scripts/run_analysis.py` on the included dataset produces:
 - 6480 permutation-entropy rows
 - 4 scatter-plot PNGs
 
+The complete generated feature tables are committed under
+[`production_evidence/`](production_evidence/) so the reported results can be
+reviewed without rerunning the computationally heavier graph analysis.
+
 Mean Task 1 visibility metrics by method and activity:
 
 | Method | Activity | Avg degree | Avg diameter | Avg path length |
